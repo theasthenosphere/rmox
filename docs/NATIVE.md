@@ -63,6 +63,45 @@ export RMOX_RT=/path/to/rmox/src/backend/cute/runtime/rmox_rt.c
 
 `RMOX_SRC_ROOT` is baked in at build time so includes and runtime resolve even if `rmoxc` is copied outside the tree.
 
+### Minimal runtime-free Linux x86-64 example
+
+The compiler can emit an object for a simple function that does not call runtime helpers. This example uses a small Linux entry stub plus the host linker, not a bare-metal target or a general freestanding compiler mode. Programs that use runtime services, GC, or external symbols may need additional support.
+
+Run from the repository root after building `rmoxc`, using Bash on Linux x86-64 with GCC and binutils:
+
+```bash
+set -euo pipefail
+work=$(mktemp -d)
+
+cat > "$work/minimal.rmx" <<'EOF'
+func main() -> int {
+    return 42;
+}
+EOF
+
+cat > "$work/start.S" <<'EOF'
+.globl _start
+.text
+_start:
+    call main
+    mov %eax, %edi
+    mov $60, %eax
+    syscall
+.section .note.GNU-stack,"",@progbits
+EOF
+
+./rmoxc "$work/minimal.rmx" -c -o "$work/minimal.o"
+test -z "$(nm -u "$work/minimal.o")"
+gcc -nostdlib -static -no-pie "$work/start.S" "$work/minimal.o" -o "$work/minimal"
+readelf -d "$work/minimal"
+status=0
+"$work/minimal" || status=$?
+test "$status" -eq 42
+printf 'exit %s\n' "$status"
+```
+
+The object has no undefined symbols, the final executable has no dynamic section, and the expected exit status is 42.
+
 ## Register allocation
 
 Linear-scan allocator: `src/backend/cute/codegen/machine/regalloc.c`.
