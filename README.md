@@ -16,7 +16,7 @@
 
 rMox is a systems programming language built around explicit types, a C-like syntax, and a native compilation pipeline. Its compiler translates source code through an intermediate representation (IR) into machine code and ELF object files, then uses the system toolchain to link the final program.
 
-The project is developed independently. This repository contains the compiler, native backend, runtime components, examples, and language documentation.
+This repository is an independent fork of rMox, originally developed by SpawnC. It contains the compiler, native backend, runtime components, examples, and language documentation.
 
 ## At a glance
 
@@ -94,37 +94,25 @@ The currently documented build environment is:
 AArch64 object generation is supported. Running AArch64 binaries on an x86-64 host requires an appropriate cross-toolchain or target environment.
 
 
-## Prebuilt binaries
+## Compiler downloads and integrity
 
-If you do not want to build the compiler from source, download a ready `rmoxc` for your machine from the companion binary repository:
+This fork does not publish verified prebuilt compiler binaries. Build from a reviewed source revision instead of executing binaries downloaded from mutable branch URLs.
 
-| Host | Download |
-|------|----------|
-| **Linux x86-64** | [rmoxc](https://github.com/SpawnC/rMoxbin/raw/main/x86_64/rmoxc) |
-| **Linux AArch64** | [rmoxc](https://github.com/SpawnC/rMoxbin/raw/main/aarch64/rmoxc) |
+Record the source commit and a SHA-256 checksum of your locally built executable:
 
 ```bash
-# example: x86-64
-curl -L -o rmoxc https://github.com/SpawnC/rMoxbin/raw/main/x86_64/rmoxc
-chmod +x rmoxc
-./rmoxc --help
+git rev-parse HEAD
+make
+sha256sum rmoxc > rmoxc.sha256
+sha256sum -c rmoxc.sha256
 ```
 
-```bash
-# example: AArch64
-curl -L -o rmoxc https://github.com/SpawnC/rMoxbin/raw/main/aarch64/rmoxc
-chmod +x rmoxc
-./rmoxc --help
-```
-
-These binaries are the compiler host builds (the machine that runs `rmoxc`). Cross-compiling user programs is separate: `./rmoxc file.rmx -target aarch64` still needs a cross linker on x86 hosts — see [NATIVE.md](docs/NATIVE.md).
-
-Repo: [SpawnC/rMoxbin](https://github.com/SpawnC/rMoxbin).
+The checksum detects changes to that particular build; it is not a signature or independent proof of source provenance. Build paths, toolchain versions, and flags may affect the binary. For an externally supplied binary, require a trusted, independently obtained checksum for the exact release before use.
 
 ## Build from source
 
 ```bash
-git clone https://github.com/SpawnC/rmox.git
+git clone https://github.com/theasthenosphere/rmox.git
 cd rmox
 make
 ```
